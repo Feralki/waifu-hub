@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -98,7 +99,7 @@ function diag(m){diagEl.textContent=String(m);diagEl.className="show";}
 window.addEventListener("error",function(e){diag("ERROR: "+e.message+" @"+e.lineno);});
 
 try{
-var CACHE="waifuhub.cast.v5",TTL=604800000,DB="https://danbooru.donmai.us";
+var CACHE="waifuhub.cast.v6",TTL=604800000,DB="https://danbooru.donmai.us";
 
 var CAST=[
 ["mikasa_ackerman","Mikasa Ackerman","Attack on Titan"],["annie_leonhart","Annie Leonhart","Attack on Titan"],
@@ -355,17 +356,22 @@ function resolveArt(){
   var completed=0;
   var failed=0;
   var next=0;
-  var workers=2;
+  var workers=4;
 
   function request(chunk){
     var tags=chunk.map(function(c){return c[0];});
-    var query=tags.join(" or ");
-    if(SFW)query+=" rating:g";
+
+    // Danbooru OR search: each character tag must have a ~ prefix.
+    var query=tags.map(function(tag){
+      return "~"+tag;
+    }).join(" ");
 
     var url=DB+"/posts.json?tags="+encodeURIComponent(query)+"&limit=200";
 
     var controller=new AbortController();
-    var timer=setTimeout(function(){controller.abort();},15000);
+    var timer=setTimeout(function(){
+      controller.abort();
+    },12000);
 
     return fetch(url,{
       headers:{Accept:"application/json"},
@@ -383,8 +389,11 @@ function resolveArt(){
       }
 
       posts.forEach(function(post){
+        // SFW mode only accepts general-rated posts.
+        if(SFW && post.rating!=="g")return;
+
         var characterTags=(post.tag_string_character||"").split(" ");
-        var image=post.large_file_url||post.file_url||post.preview_file_url;
+        var image=post.large_file_url||post.preview_file_url||post.file_url;
 
         if(!image)return;
 
@@ -413,9 +422,10 @@ function resolveArt(){
     if(next>=chunks.length)return Promise.resolve();
 
     var chunk=chunks[next++];
+
     return request(chunk).then(function(){
       return new Promise(function(resolve){
-        setTimeout(resolve,500);
+        setTimeout(resolve,300);
       });
     }).then(worker);
   }
