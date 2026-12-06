@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WAIFU HUB</title>
+</head>
+<body>
+<div id="diag"></div>
+<header>
+  <div>
+    <h1>WAIFU<span>HUB</span></h1>
+    <p class="tag">Four games, 150 characters from the shows you picked.</p>
+  </div>
+  <div class="status"><span class="dot" id="dot"></span><span id="stat">no js</span><label class="sw"><input type="checkbox" id="sfw"><span>SFW</span></label><button class="btn ghost" id="refresh">&#8635;</button></div>
+</header>
+<main id="view">
+  <div class="hub" id="hub">
+    <button class="gcard" data-game="smash"><span class="ico">&#128165;</span><h3>Smash or Pass</h3><p>One at a time. Arrow keys work too.</p></button>
+    <button class="gcard" data-game="smk"><span class="ico">&#128141;</span><h3>Sex, Marry, Kill</h3><p>Three girls, three fates.</p></button>
+    <button class="gcard" data-game="plane"><span class="ico">&#9992;</span><h3>Choose Your Seat</h3><p>Whoever sits next to you is your problem.</p></button>
+    <button class="gcard" data-game="guess"><span class="ico">&#128269;</span><h3>Guess the Series</h3><p>Four titles, one right answer.</p></button>
+  </div>
+  <p class="note" id="note">starting</p>
+</main>
+<footer><span>Art from Danbooru. Character tags baked in, so only images are fetched.</span><span>Nothing to configure.</span></footer>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background-color:#0a0a11;color:#f2f2f7;
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  font-size:16px;line-height:1.5;min-height:100vh;padding:22px 16px 60px;
+  background-image:radial-gradient(900px 500px at 12% -10%,rgba(168,85,247,.22),transparent 60%),radial-gradient(800px 500px at 95% 5%,rgba(255,61,139,.18),transparent 55%);
+}
+header{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin-bottom:26px}
+h1{font-size:34px;letter-spacing:-.03em;line-height:1;font-weight:900}
+h1 span{color:#ff3d8b}
+.tag{color:#8b8ba7;font-size:13px;margin-top:8px;max-width:48ch}
+.status{font-size:12px;color:#8b8ba7;display:flex;gap:10px;align-items:center}
+.dot{width:8px;height:8px;border-radius:50%;background:#f59e0b;display:inline-block}
+.dot.ok{background:#a3e635}.dot.bad{background:#ef4444}
+.sw{display:flex;gap:5px;align-items:center;cursor:pointer;user-select:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.btn{background:#14141f;border:1px solid #26263a;border-radius:12px;padding:10px 16px;font-weight:700;font-size:14px}
+.btn.pink{background:#ff3d8b;border-color:#ff3d8b;color:#fff}
+.btn.violet{background:#a855f7;border-color:#a855f7;color:#fff}
+.btn.ghost{background:transparent}
+#diag{display:none;background:#7f1d1d;border:1px solid #ef4444;color:#fff;border-radius:10px;padding:10px 14px;font-size:13px;margin-bottom:16px;white-space:pre-wrap}
+#diag.show{display:block}
+.hub{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.gcard{text-align:left;padding:20px;border-radius:18px;border:1px solid #26263a;background:#14141f}
+.gcard:not(:disabled):hover{border-color:#ff3d8b}
+.gcard .ico{font-size:26px;display:block;margin-bottom:10px}
+.gcard h3{font-size:18px;margin-bottom:6px}
+.gcard p{font-size:13px;color:#8b8ba7}
+.gbar{display:flex;gap:10px;align-items:center;margin-bottom:18px}
+.gbar h2{font-size:20px;margin-right:auto}
+.ph{position:relative;border-radius:16px;overflow:hidden;background:#241a33;aspect-ratio:3/4;display:grid;place-items:center}
+.ph::before{content:attr(data-ini);font-size:34px;font-weight:900;color:#5b5580}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center}
+.meta{margin-top:10px}
+.meta .nm{font-weight:800;font-size:16px}
+.meta .sr{font-size:12px;color:#8b8ba7}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.center{justify-content:center}
+.big{display:grid;gap:14px;grid-template-columns:1fr 1fr;max-width:520px;margin:0 auto}
+.big .btn{padding:16px;font-size:16px}
+.trio{display:grid;gap:14px;grid-template-columns:repeat(3,1fr)}
+.pickbtns{display:flex;gap:6px;margin-top:10px}
+.pickbtns .btn{flex:1;padding:8px 4px;font-size:11px}
+.pickbtns .btn.on{background:#ff3d8b;border-color:#ff3d8b;color:#fff}
+.counter{font-size:13px;color:#8b8ba7;text-align:center;margin-top:16px}
+.counter b{color:#a3e635}.counter i{color:#f87171;font-style:normal}
+.cabin{background:#12121c;border:1px solid #26263a;border-radius:20px;padding:16px 12px;max-width:520px;margin:0 auto}
+.cabin .nose{text-align:center;color:#8b8ba7;font-size:11px;letter-spacing:.3em;margin-bottom:12px}
+.srow{display:grid;grid-template-columns:16px 1fr 1fr 1fr 18px 1fr 1fr 1fr 16px;gap:6px;margin-bottom:6px;align-items:center}
+.srow .lbl{font-size:10px;color:#4a4a63;text-align:center}
+.seat{border-radius:10px;overflow:hidden;position:relative;aspect-ratio:1;border:1px solid #26263a;background:#1a1a27;padding:0}
+.seat .ph{border-radius:0;aspect-ratio:1}
+.seat.done{border-color:#a3e635;opacity:.35;pointer-events:none}
+.seat .ph::before{font-size:13px}
+.result{margin-top:20px;display:flex;gap:16px;align-items:center;background:#14141f;border:1px solid #26263a;border-radius:16px;padding:14px;max-width:520px;margin-inline:auto}
+.result .ph{width:76px;flex:0 0 76px;border-radius:12px}
+.result .msg{font-size:14px;color:#8b8ba7}
+.result .msg b{color:#f2f2f7;display:block;font-size:15px}
+.opts{display:grid;gap:10px;max-width:440px;margin:18px auto 0}
+.opts .btn{text-align:left;padding:14px 16px}
+.opts .btn.right{background:#14532d;border-color:#a3e635}
+.opts .btn.wrong{background:#5c1414;border-color:#ef4444}
+.note{font-size:12px;color:#8b8ba7;text-align:center;margin-top:22px}
+footer{margin-top:44px;padding-top:18px;border-top:1px solid #26263a;font-size:12px;color:#5c5c78;display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between}
+.sum{display:grid;gap:8px;margin-top:20px;max-width:400px;margin-inline:auto}
+.sum div{display:flex;justify-content:space-between;background:#14141f;border:1px solid #26263a;border-radius:10px;padding:10px 14px;font-size:13px}
+.sum span{color:#ff3d8b;font-weight:800}
+@media(max-width:640px){.trio{grid-template-columns:1fr;max-width:300px;margin:0 auto}.big{grid-template-columns:1fr}}
+</style>
+
+<script>
+document.getElementById("stat").textContent="js ok";
+var diagEl=document.getElementById("diag");
+function diag(m){diagEl.textContent=String(m);diagEl.className="show";}
+window.addEventListener("error",function(e){diag("ERROR: "+e.message+" @"+e.lineno);});
+
+try{
+var CACHE="waifuhub.cast.v4", TTL=604800000, DB="https://danbooru.donmai.us";
+
+var CAST=[
+["mikasa_ackerman","Mikasa Ackerman","Attack on Titan"],["annie_leonhart","Annie Leonhart","Attack on Titan"],
+["historia_reiss","Historia Reiss","Attack on Titan"],["sasha_blouse","Sasha Blouse","Attack on Titan"],
+["hange_zoe","Hange Zoe","Attack on Titan"],["pieck_finger","Pieck Finger","Attack on Titan"],
+["ymir_(shingeki_no_kyojin)","Ymir","Attack on Titan"],["petra_ral","Petra Ral","Attack on Titan"],
+["hitch_dreyse","Hitch Dreyse","Attack on Titan"],
+["rukia_kuchiki","Rukia Kuchiki","Bleach"],["orihime_inoue","Orihime Inoue","Bleach"],
+["rangiku_matsumoto","Rangiku Matsumoto","Bleach"],["yoruichi_shihouin","Yoruichi Shihouin","Bleach"],
+["nel_(bleach)","Nel Tu","Bleach"],["soi_fon","Soi Fon","Bleach"],["retsu_unohana","Retsu Unohana","Bleach"],
+["tier_harribel","Tier Harribel","Bleach"],["momo_hinamori","Momo Hinamori","Bleach"],
+["c.c._(code_geass)","C.C.","Code Geass"],["kallen_stadtfeld","Kallen Stadtfeld","Code Geass"],
+["euphemia_li_britannia","Euphemia li Britannia","Code Geass"],["cornelia_li_britannia","Cornelia li Britannia","Code Geass"],
+["shirley_fenette","Shirley Fenette","Code Geass"],
+["emilia_(re:zero)","Emilia","Re:Zero"],["rem_(re:zero)","Rem","Re:Zero"],["ram_(re:zero)","Ram","Re:Zero"],
+["beatrice_(re:zero)","Beatrice","Re:Zero"],["echidna_(re:zero)","Echidna","Re:Zero"],
+["priscilla_barielle","Priscilla Barielle","Re:Zero"],["crusch_karsten","Crusch Karsten","Re:Zero"],
+["elsa_granhiert","Elsa Granhiert","Re:Zero"],
+["saber_(fate)","Saber","Fate/stay night"],["rin_tohsaka","Rin Tohsaka","Fate/stay night"],
+["sakura_matou","Sakura Matou","Fate/stay night"],["illyasviel_von_einzbern","Illyasviel","Fate/stay night"],
+["rider_(fate/stay_night)","Rider","Fate/stay night"],["nero_claudius_(fate)","Nero Claudius","Fate"],
+["jeanne_d'arc_(fate)","Jeanne d'Arc","Fate"],["mash_kyrielight","Mash Kyrielight","Fate/Grand Order"],
+["rias_gremory","Rias Gremory","High School DxD"],["akeno_himejima","Akeno Himejima","High School DxD"],
+["asia_argento","Asia Argento","High School DxD"],["koneko_toujou","Koneko Toujou","High School DxD"],
+["xenovia_quaresma","Xenovia Quaresma","High School DxD"],
+["misa_amane","Misa Amane","Death Note"],["naomi_misora","Naomi Misora","Death Note"],
+["makise_kurisu","Makise Kurisu","Steins;Gate"],["mayuri_shiina","Mayuri Shiina","Steins;Gate"],
+["suzuha_amanai","Suzuha Amanai","Steins;Gate"],["moeka_kiryu","Moeka Kiryu","Steins;Gate"],
+["makima_(chainsaw_man)","Makima","Chainsaw Man"],["power_(chainsaw_man)","Power","Chainsaw Man"],
+["himeno_(chainsaw_man)","Himeno","Chainsaw Man"],["kobeni_higashiyama","Kobeni Higashiyama","Chainsaw Man"],
+["reze_(chainsaw_man)","Reze","Chainsaw Man"],["asa_mitaka","Asa Mitaka","Chainsaw Man"],
+["nezuko_kamado","Nezuko Kamado","Demon Slayer"],["shinobu_kochou","Shinobu Kochou","Demon Slayer"],
+["mitsuri_kanroji","Mitsuri Kanroji","Demon Slayer"],["kanao_tsuyuri","Kanao Tsuyuri","Demon Slayer"],
+["daki_(kimetsu_no_yaiba)","Daki","Demon Slayer"],["tamayo_(kimetsu_no_yaiba)","Tamayo","Demon Slayer"],
+["yor_forger","Yor Forger","Spy x Family"],["anya_forger","Anya Forger","Spy x Family"],
+["fiona_frost","Fiona Frost","Spy x Family"],
+["kaguya_shinomiya","Kaguya Shinomiya","Kaguya-sama"],["chika_fujiwara","Chika Fujiwara","Kaguya-sama"],
+["miko_iino","Miko Iino","Kaguya-sama"],["ai_hayasaka","Ai Hayasaka","Kaguya-sama"],
+["aqua_(konosuba)","Aqua","KonoSuba"],["megumin","Megumin","KonoSuba"],["darkness_(konosuba)","Darkness","KonoSuba"],
+["wiz_(konosuba)","Wiz","KonoSuba"],["eris_(konosuba)","Eris","KonoSuba"],
+["eris_boreas_greyrat","Eris Boreas Greyrat","Mushoku Tensei"],["roxy_migurdia","Roxy Migurdia","Mushoku Tensei"],
+["sylphiette","Sylphiette","Mushoku Tensei"],
+["albedo_(overlord)","Albedo","Overlord"],["shalltear_bloodfallen","Shalltear Bloodfallen","Overlord"],
+["aura_bella_fiora","Aura Bella Fiora","Overlord"],["evileye_(overlord)","Evileye","Overlord"],
+["asuna_(sao)","Asuna","Sword Art Online"],["sinon_(sao)","Sinon","Sword Art Online"],
+["leafa","Leafa","Sword Art Online"],["alice_zuberg","Alice Zuberg","Sword Art Online"],
+["yuuki_(sao)","Yuuki","Sword Art Online"],
+["touka_kirishima","Touka Kirishima","Tokyo Ghoul"],["rize_kamishiro","Rize Kamishiro","Tokyo Ghoul"],
+["eto_yoshimura","Eto Yoshimura","Tokyo Ghoul"],["hinami_fueguchi","Hinami Fueguchi","Tokyo Ghoul"],
+["tatsumaki","Tatsumaki","One Punch Man"],["fubuki_(opm)","Fubuki","One Punch Man"],["psykos","Psykos","One Punch Man"],
+["ochako_uraraka","Ochaco Uraraka","My Hero Academia"],["tsuyu_asui","Tsuyu Asui","My Hero Academia"],
+["momo_yaoyorozu","Momo Yaoyorozu","My Hero Academia"],["mina_ashido","Mina Ashido","My Hero Academia"],
+["kyouka_jirou","Kyouka Jirou","My Hero Academia"],["himiko_toga","Himiko Toga","My Hero Academia"],
+["nejire_hado","Nejire Hado","My Hero Academia"],
+["noelle_silva","Noelle Silva","Black Clover"],["mimosa_vermillion","Mimosa Vermillion","Black Clover"],
+["charmy_pappitson","Charmy Pappitson","Black Clover"],["mereoleona_vermillion","Mereoleona Vermillion","Black Clover"],
+["elizabeth_liones","Elizabeth Liones","Seven Deadly Sins"],["diane_(nanatsu_no_taizai)","Diane","Seven Deadly Sins"],
+["merlin_(nanatsu_no_taizai)","Merlin","Seven Deadly Sins"],["derieri","Derieri","Seven Deadly Sins"],
+["hinata_hyuuga","Hinata Hyuuga","Naruto"],["sakura_haruno","Sakura Haruno","Naruto"],
+["tsunade_(naruto)","Tsunade","Naruto"],["ino_yamanaka","Ino Yamanaka","Naruto"],
+["temari_(naruto)","Temari","Naruto"],["konan_(naruto)","Konan","Naruto"],
+["shiemi_moriyama","Shiemi Moriyama","Blue Exorcist"],["izumo_kamiki","Izumo Kamiki","Blue Exorcist"],
+["hiyori_ikiyama","Hiyori Ikiyama","Noragami"],["bishamon","Bishamon","Noragami"],
+["shiro_(no_game_no_life)","Shiro","No Game No Life"],["jibril_(no_game_no_life)","Jibril","No Game No Life"],
+["zero_two_(darling_in_the_franxx)","Zero Two","Darling in the Franxx"],
+["ichigo_(darling_in_the_franxx)","Ichigo","Darling in the Franxx"],
+["akame_(akame_ga_kill)","Akame","Akame ga Kill!"],["mine_(akame_ga_kill)","Mine","Akame ga Kill!"],
+["esdeath","Esdeath","Akame ga Kill!"],
+["priestess_(goblin_slayer)","Priestess","Goblin Slayer"],["high_elf_archer","High Elf Archer","Goblin Slayer"],
+["mai_sakurajima","Mai Sakurajima","Rascal Does Not Dream"],["tomoe_koga","Tomoe Koga","Rascal Does Not Dream"],
+["ichika_nakano","Ichika Nakano","Quintessential Quintuplets"],["nino_nakano","Nino Nakano","Quintessential Quintuplets"],
+["miku_nakano","Miku Nakano","Quintessential Quintuplets"],["yotsuba_nakano","Yotsuba Nakano","Quintessential Quintuplets"],
+["itsuki_nakano","Itsuki Nakano","Quintessential Quintuplets"],
+["suzune_horikita","Suzune Horikita","Classroom of the Elite"],["kei_karuizawa","Kei Karuizawa","Classroom of the Elite"],
+["honami_ichinose","Honami Ichinose","Classroom of the Elite"],
+["raphtalia","Raphtalia","Shield Hero"],["filo_(tate_no_yuusha)","Filo","Shield Hero"],
+["shion_(slime)","Shion","Reincarnated as a Slime"],["shuna_(slime)","Shuna","Reincarnated as a Slime"],
+["milim_nava","Milim Nava","Reincarnated as a Slime"],
+["alpha_(kage_no_jitsuryokusha)","Alpha","Eminence in Shadow"],["beta_(kage_no_jitsuryokusha)","Beta","Eminence in Shadow"],
+["gamma_(kage_no_jitsuryokusha)","Gamma","Eminence in Shadow"],["delta_(kage_no_jitsuryokusha)","Delta","Eminence in Shadow"],
+["alexia_midgar","Alexia Midgar","Eminence in Shadow"],
+["nobara_kugisaki","Nobara Kugisaki","Jujutsu Kaisen"],["maki_zenin","Maki Zenin","Jujutsu Kaisen"],
+["mai_zenin","Mai Zenin","Jujutsu Kaisen"],["shouko_ieiri","Shouko Ieiri","Jujutsu Kaisen"],
+["lucy_(cyberpunk_edgerunners)","Lucy","Cyberpunk Edgerunners"],
+["rebecca_(cyberpunk_edgerunners)","Rebecca","Cyberpunk Edgerunners"],
+["murano_satomi","Satomi Murano","Parasyte"],["hana_midorikawa","Hana Midorikawa","Prison School"],
+["anna_nishikinomiya","Anna Nishikinomiya","SHIMONETA"],["aloe_(ishuzoku_reviewers)","Aloe","Interspecies Reviewers"],
+["tomo_aizawa","Tomo Aizawa","Tomo-chan Is a Girl!"],["misuzu_gundou","Misuzu Gundou","Tomo-chan Is a Girl!"],
+["kikoru_shinomiya","Kikoru Shinomiya","Kaiju No. 8"],["tomoe_(tsukimichi)","Tomoe","Tsukimichi"],
+["shiro_(deadman_wonderland)","Shiro","Deadman Wonderland"],["rachel_gardner","Rachel Gardner","Angels of Death"],
+["kyouko_kirigiri","Kyouko Kirigiri","Danganronpa"],["junko_enoshima","Junko Enoshima","Danganronpa"],
+["yumeko_jabami","Yumeko Jabami","Kakegurui"],["mary_saotome","Mary Saotome","Kakegurui"],
+["isla_(plastic_memories)","Isla","Plastic Memories"],
+["tanya_von_degurechaff","Tanya von Degurechaff","Saga of Tanya the Evil"],
+["rikka_takanashi","Rikka Takanashi","Chuunibyou"],["yozora_mikazuki","Yozora Mikazuki","Haganai"],
+["sena_kashiwazaki","Sena Kashiwazaki","Haganai"],["roka_shibasaki","Roka Shibasaki","D-Frag!"],
+["julis-alexia_von_riessfeld","Julis-Alexia","Asterisk War"],["aki_adagaki","Aki Adagaki","Masamune-kun"],
+["selesia_upitiria","Selesia Upitiria","Re:CREATORS"],["altair_(re:creators)","Altair","Re:CREATORS"],
+["yue_(arifureta)","Yue","Arifureta"],["haruhi_suzumiya","Haruhi Suzumiya","Haruhi Suzumiya"],
+["tooru_(dragon_maid)","Tohru","Dragon Maid"],["kanna_kamui","Kanna Kamui","Dragon Maid"],
+["inori_yuzuriha","Inori Yuzuriha","Guilty Crown"],["ameri_azazel","Ameri Azazel","Iruma-kun"],
+["kohaku_(dr_stone)","Kohaku","Dr. Stone"],["tamaki_kotatsu","Tamaki Kotatsu","Fire Force"],
+["emma_(yakusoku_no_neverland)","Emma","The Promised Neverland"],["rory_mercury","Rory Mercury","GATE"]
+];
+
+var $=function(s){return document.querySelector(s);};
+var view=$("#view"), stat=$("#stat"), dot=$("#dot");
+var rnd=function(n){return Math.floor(Math.random()*n);};
+var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});};
+var shuffle=function(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=rnd(i+1),t=a[i];a[i]=a[j];a[j]=t;}return a;};
+var roster=[], SFW=localStorage.getItem("waifuhub.sfw")==="1";
+
+function setStatus(t,c){stat.textContent=t;dot.className="dot "+(c||"");}
+function ph(c,cls){
+  var ini=c.name.split(/\s+/).map(function(w){return w[0]||"";}).join("").slice(0,2).toUpperCase();
+  var img=c.img?'<img src="'+esc(c.img)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">':'';
+  return '<div class="ph '+(cls||"")+'" data-ini="'+esc(ini)+'">'+img+'</div>';
+}
+function meta(c){return '<div class="meta"><div class="nm">'+esc(c.name)+'</div><div class="sr">'+esc(c.series)+'</div></div>';}
+
+function renderHub(){
+  var h='<div class="hub">'+
+  '<button class="gcard" data-game="smash"><span class="ico">&#128165;</span><h3>Smash or Pass</h3><p>One at a time. Arrow keys work too.</p></button>'+
+  '<button class="gcard" data-game="smk"><span class="ico">&#128141;</span><h3>Sex, Marry, Kill</h3><p>Three girls, three fates.</p></button>'+
+  '<button class="gcard" data-game="plane"><span class="ico">&#9992;</span><h3>Choose Your Seat</h3><p>Whoever sits next to you is your problem.</p></button>'+
+  '<button class="gcard" data-game="guess"><span class="ico">&#128269;</span><h3>Guess the Series</h3><p>Four titles, one right answer.</p></button>'+
+  '</div><p class="note">'+roster.length+' characters \u00b7 '+new Set(roster.map(function(c){return c.series;})).size+' series</p>';
+  view.innerHTML=h;
+  var bs=view.querySelectorAll("[data-game]");
+  for(var i=0;i<bs.length;i++){bs[i].onclick=function(){open(this.getAttribute("data-game"));};}
+}
+function bar(t){return '<div class="gbar"><button class="btn ghost" id="back">&#8592;</button><h2>'+t+'</h2></div><div class="stage" id="stage"></div>';}
+function open(id){
+  view.innerHTML=bar("Loading");$("#back").onclick=renderHub;
+  if(id==="smash")gameSmash();else if(id==="smk")gameSmk();else if(id==="plane")gamePlane();else gameGuess();
+}
+
+function gameSmash(){
+  view.innerHTML=bar("Smash or Pass");
+  var stage=$("#stage"),pool=shuffle(roster),i=0,sm=0,ps=0,hist=[];
+  function draw(){
+    if(i>=pool.length){pool=shuffle(roster);i=0;}
+    var c=pool[i];
+    stage.innerHTML='<div style="max-width:320px;margin:0 auto">'+ph(c)+meta(c)+
+      '<div class="big" style="margin-top:18px;max-width:none"><button class="btn ghost" data-v="pass">PASS</button><button class="btn pink" data-v="smash">SMASH</button></div>'+
+      '<div class="counter"><b>'+sm+'</b> smashed \u00b7 <i>'+ps+'</i> passed</div><div id="hist" class="note"></div></div>';
+    var bs=stage.querySelectorAll("[data-v]");
+    for(var k=0;k<bs.length;k++){bs[k].onclick=function(){vote(this.getAttribute("data-v"));};}
+    $("#hist").innerHTML=hist.slice(0,5).join(" \u00b7 ");
+  }
+  function vote(v){
+    if(v==="smash")sm++;else ps++;
+    hist.unshift('<b style="color:'+(v==="smash"?"#a3e635":"#f87171")+'">'+(v==="smash"?"SMASH":"PASS")+'</b> '+esc(pool[i].name));
+    i++;draw();
+  }
+  draw();
+  document.addEventListener("keydown",function(e){
+    if(!document.body.contains(stage))return;
+    if(e.key==="ArrowRight")vote("smash");
+    if(e.key==="ArrowLeft")vote("pass");
+  });
+}
+
+function gameSmk(){
+  view.innerHTML=bar("Sex \u00b7 Marry \u00b7 Kill");
+  var stage=$("#stage"),L=["Sex","Marry","Kill"],picked=[];
+  function deal(){picked=shuffle(roster).slice(0,3).map(function(c){return {c:c,label:null};});draw();}
+  function draw(){
+    var used=picked.map(function(p){return p.label;}).filter(Boolean);
+    var h='<div class="trio">';
+    picked.forEach(function(p,idx){
+      h+='<div>'+ph(p.c)+meta(p.c)+'<div class="pickbtns">';
+      L.forEach(function(l){
+        var dis=(used.indexOf(l)>-1&&p.label!==l)?"disabled":"";
+        h+='<button class="btn '+(p.label===l?"on":"")+'" data-i="'+idx+'" data-l="'+l+'" '+dis+'>'+l.toUpperCase()+'</button>';
+      });
+      h+='</div></div>';
+    });
+    h+='</div>';
+    if(picked.every(function(p){return p.label;})){
+      h+='<div class="sum">';
+      picked.forEach(function(p){h+='<div>'+esc(p.c.name)+' <span>'+p.label.toUpperCase()+'</span></div>';});
+      h+='</div><div class="row center" style="margin-top:18px"><button class="btn pink" id="next">Deal again</button></div>';
+    }
+    stage.innerHTML=h;
+    var bs=stage.querySelectorAll("[data-i]");
+    for(var k=0;k<bs.length;k++){bs[k].onclick=function(){
+      var p=picked[+this.getAttribute("data-i")],l=this.getAttribute("data-l");
+      if(p.label===l)p.label=null;
+      else if(!picked.some(function(x){return x.label===l;}))p.label=l;
+      draw();};}
+    var n=$("#next");if(n)n.onclick=deal;
+  }
+  deal();
+}
+
+var FLAVOR=["She claims the armrest immediately.","Barely says a word, then offers you a snack.","Talks for six straight hours about her favourite series.","Falls asleep on your shoulder twenty minutes in.","Steals your blanket during the night flight.","Watches one movie and then narrates the entire plot.","Orders three drinks and pays for yours.","Keeps kicking the seat in front on purpose."];
+function gamePlane(){
+  view.innerHTML=bar("Choose Your Seat");
+  var stage=$("#stage"),cast=shuffle(roster).slice(0,24),n=0,rows="";
+  for(var r=0;r<4;r++){
+    var cells="";
+    for(var s=0;s<6;s++){
+      if(s===3)cells+='<span class="lbl">|</span>';
+      cells+='<button class="seat" data-i="'+n+'">'+ph(cast[n])+'</button>';n++;
+    }
+    rows+='<div class="srow"><span class="lbl">'+(r+1)+'</span>'+cells+'<span class="lbl">'+(r+1)+'</span></div>';
+  }
+  stage.innerHTML='<div class="cabin"><div class="nose">FLIGHT WFU-404 \u00b7 PICK ONE</div>'+rows+'</div><div id="res"></div>';
+  var bs=stage.querySelectorAll(".seat");
+  for(var k=0;k<bs.length;k++){bs[k].onclick=function(){
+    this.className="seat done";
+    var c=cast[+this.getAttribute("data-i")];
+    $("#res").innerHTML='<div class="result">'+ph(c)+'<div class="msg"><b>'+esc(c.name)+'</b>'+esc(c.series)+'<br><br>'+FLAVOR[rnd(FLAVOR.length)]+'</div></div><div class="row center" style="margin-top:18px"><button class="btn violet" id="again">New flight</button></div>';
+    $("#again").onclick=gamePlane;};}
+}
+
+function gameGuess(){
+  view.innerHTML=bar("Guess the Series");
+  var stage=$("#stage"),score=0,total=0;
+  function round(){
+    var c=roster[rnd(roster.length)];
+    var others=[];
+    roster.forEach(function(x){if(others.indexOf(x.series)<0&&x.series!==c.series)others.push(x.series);});
+    var opts=shuffle([c.series].concat(shuffle(others).slice(0,3)));
+    var h='<div style="max-width:320px;margin:0 auto">'+ph(c)+'<div class="opts">';
+    opts.forEach(function(o){h+='<button class="btn" data-o="'+esc(o)+'">'+esc(o)+'</button>';});
+    h+='</div><div class="counter"><b>'+score+'</b> / '+total+' correct</div></div>';
+    stage.innerHTML=h;
+    var bs=stage.querySelectorAll("[data-o]");
+    for(var k=0;k<bs.length;k++){bs[k].onclick=function(){
+      var o=this.getAttribute("data-o");total++;
+      var ok=(o===c.series);if(ok)score++;
+      var all=stage.querySelectorAll("[data-o]");
+      for(var m=0;m<all.length;m++){
+        all[m].disabled=true;
+        if(all[m].getAttribute("data-o")===c.series)all[m].className="btn right";
+        else if(all[m]===this)all[m].className="btn wrong";
+      }
+      setTimeout(round,ok?700:1300);};}
+  }
+  round();
+}
+
+function resolveArt(){
+  var tags=CAST.map(function(c){return c[0];});
+  // Danbooru limits anonymous searches to two tags. Keep each OR query
+  // within that limit instead of sending 50 tags in a single request.
+  var chunks=[];for(var i=0;i<tags.length;i+=2)chunks.push(tags.slice(i,i+2));
+  var map={},next=0,failed=0;
+  function worker(){
+    if(next>=chunks.length)return Promise.resolve();
+    var chunk=chunks[next++];
+    // Danbooru OR searches use a tilde before each alternative, not the word "or".
+    var query=chunk.map(function(tag){return "~"+tag;}).join(" ");
+    var url=DB+"/posts.json?tags="+encodeURIComponent(query)+"&limit=200";
+    return fetch(url,{headers:{Accept:"application/json"}})
+      .then(function(r){if(!r.ok){failed++;return null;}return r.json();})
+      .then(function(posts){
+        if(!Array.isArray(posts))return;
+        posts.forEach(function(p){
+          (p.tag_string_character||"").split(" ").forEach(function(t){
+            if(!map[t]){
+              var b=p.large_file_url||p.file_url;
+              if(b)map[t]={img:b,imgSmall:p.preview_file_url||b};
+            }
+          });
+        });
+      }).catch(function(){failed++;})
+      // Keep requests spaced out to reduce the chance of being throttled.
+      .then(function(){return new Promise(function(resolve){setTimeout(resolve,1000);});})
+      .then(worker);
+  }
+  return worker().then(function(){
+    var found=CAST.filter(function(c){return map[c[0]];}).map(function(c){
+      return {name:c[1],series:c[2],img:map[c[0]].img,imgSmall:map[c[0]].imgSmall};
+    });
+    if(failed)console.warn("Danbooru image searches failed:",failed,"of",chunks.length);
+    return found;
+  });
+}
+
+function finish(){
+  setStatus(roster.length+" characters \u00b7 ready",roster.length>=12?"ok":"bad");
+  renderHub();
+}
+function boot(){
+  var cached=null;
+  try{
+    var raw=localStorage.getItem(CACHE+(SFW?":sfw":""));
+    if(raw){var p=JSON.parse(raw);if(p&&Date.now()-p.t<TTL&&p.list&&p.list.length>=12)cached=p.list;}
+  }catch(e){}
+  if(cached){roster=cached;finish();return;}
+  roster=CAST.map(function(c){return {name:c[1],series:c[2],img:""};});
+  renderHub();
+  setStatus("loading art\u2026","");
+  resolveArt().then(function(list){
+    if(list.length>=12){
+      roster=list;
+      try{localStorage.setItem(CACHE+(SFW?":sfw":""),JSON.stringify({t:Date.now(),list:list}));}catch(e){}
+      finish();
+    }else{
+      setStatus(roster.length+" characters \u00b7 art thin, hit refresh","bad");
+    }
+  }).catch(function(e){setStatus("art failed","bad");});
+}
+
+$("#refresh").onclick=function(){localStorage.removeItem(CACHE);localStorage.removeItem(CACHE+":sfw");roster=[];boot();};
+$("#sfw").checked=SFW;
+$("#sfw").onchange=function(){SFW=this.checked;localStorage.setItem("waifuhub.sfw",SFW?"1":"0");roster=[];boot();};
+boot();
+}catch(err){diag("BOOT FAIL: "+err.message);}
+</script>
+</body>
+</html>
