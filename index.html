@@ -12,7 +12,7 @@
     <h1>WAIFU<span>HUB</span></h1>
     <p class="tag">Four games, 150 characters from the shows you picked.</p>
   </div>
-  <div class="status"><span class="dot" id="dot"></span><span id="stat">no js</span><label class="sw"><input type="checkbox" id="sfw"><span>SFW</span></label><button class="btn ghost" id="refresh">&#8635;</button></div>
+  <div class="status"><span class="dot" id="dot"></span><span id="stat">starting</span><label class="sw"><input type="checkbox" id="sfw"><span>SFW</span></label><button class="btn ghost" id="refresh">&#8635;</button></div>
 </header>
 <main id="view">
   <div class="hub" id="hub">
@@ -27,12 +27,7 @@
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{
-  background-color:#0a0a11;color:#f2f2f7;
-  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
-  font-size:16px;line-height:1.5;min-height:100vh;padding:22px 16px 60px;
-  background-image:radial-gradient(900px 500px at 12% -10%,rgba(168,85,247,.22),transparent 60%),radial-gradient(800px 500px at 95% 5%,rgba(255,61,139,.18),transparent 55%);
-}
+body{background-color:#0a0a11;color:#f2f2f7;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:16px;line-height:1.5;min-height:100vh;padding:22px 16px 60px;background-image:radial-gradient(900px 500px at 12% -10%,rgba(168,85,247,.22),transparent 60%),radial-gradient(800px 500px at 95% 5%,rgba(255,61,139,.18),transparent 55%)}
 header{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin-bottom:26px}
 h1{font-size:34px;letter-spacing:-.03em;line-height:1;font-weight:900}
 h1 span{color:#ff3d8b}
@@ -103,7 +98,7 @@ function diag(m){diagEl.textContent=String(m);diagEl.className="show";}
 window.addEventListener("error",function(e){diag("ERROR: "+e.message+" @"+e.lineno);});
 
 try{
-var CACHE="waifuhub.cast.v4", TTL=604800000, DB="https://danbooru.donmai.us";
+var CACHE="waifuhub.cast.v5",TTL=604800000,DB="https://danbooru.donmai.us";
 
 var CAST=[
 ["mikasa_ackerman","Mikasa Ackerman","Attack on Titan"],["annie_leonhart","Annie Leonhart","Attack on Titan"],
@@ -210,11 +205,11 @@ var CAST=[
 ];
 
 var $=function(s){return document.querySelector(s);};
-var view=$("#view"), stat=$("#stat"), dot=$("#dot");
+var view=$("#view"),stat=$("#stat"),dot=$("#dot");
 var rnd=function(n){return Math.floor(Math.random()*n);};
 var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});};
 var shuffle=function(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=rnd(i+1),t=a[i];a[i]=a[j];a[j]=t;}return a;};
-var roster=[], SFW=localStorage.getItem("waifuhub.sfw")==="1";
+var roster=[],SFW=localStorage.getItem("waifuhub.sfw")==="1";
 
 function setStatus(t,c){stat.textContent=t;dot.className="dot "+(c||"");}
 function ph(c,cls){
@@ -230,14 +225,15 @@ function renderHub(){
   '<button class="gcard" data-game="smk"><span class="ico">&#128141;</span><h3>Sex, Marry, Kill</h3><p>Three girls, three fates.</p></button>'+
   '<button class="gcard" data-game="plane"><span class="ico">&#9992;</span><h3>Choose Your Seat</h3><p>Whoever sits next to you is your problem.</p></button>'+
   '<button class="gcard" data-game="guess"><span class="ico">&#128269;</span><h3>Guess the Series</h3><p>Four titles, one right answer.</p></button>'+
-  '</div><p class="note">'+roster.length+' characters \u00b7 '+new Set(roster.map(function(c){return c.series;})).size+' series</p>';
+  '</div><p class="note">'+roster.length+' characters · '+new Set(roster.map(function(c){return c.series;})).size+' series</p>';
   view.innerHTML=h;
   var bs=view.querySelectorAll("[data-game]");
   for(var i=0;i<bs.length;i++){bs[i].onclick=function(){open(this.getAttribute("data-game"));};}
 }
 function bar(t){return '<div class="gbar"><button class="btn ghost" id="back">&#8592;</button><h2>'+t+'</h2></div><div class="stage" id="stage"></div>';}
 function open(id){
-  view.innerHTML=bar("Loading");$("#back").onclick=renderHub;
+  view.innerHTML=bar("Loading");
+  $("#back").onclick=renderHub;
   if(id==="smash")gameSmash();else if(id==="smk")gameSmk();else if(id==="plane")gamePlane();else gameGuess();
 }
 
@@ -249,10 +245,10 @@ function gameSmash(){
     var c=pool[i];
     stage.innerHTML='<div style="max-width:320px;margin:0 auto">'+ph(c)+meta(c)+
       '<div class="big" style="margin-top:18px;max-width:none"><button class="btn ghost" data-v="pass">PASS</button><button class="btn pink" data-v="smash">SMASH</button></div>'+
-      '<div class="counter"><b>'+sm+'</b> smashed \u00b7 <i>'+ps+'</i> passed</div><div id="hist" class="note"></div></div>';
+      '<div class="counter"><b>'+sm+'</b> smashed · <i>'+ps+'</i> passed</div><div id="hist" class="note"></div></div>';
     var bs=stage.querySelectorAll("[data-v]");
     for(var k=0;k<bs.length;k++){bs[k].onclick=function(){vote(this.getAttribute("data-v"));};}
-    $("#hist").innerHTML=hist.slice(0,5).join(" \u00b7 ");
+    $("#hist").innerHTML=hist.slice(0,5).join(" · ");
   }
   function vote(v){
     if(v==="smash")sm++;else ps++;
@@ -268,7 +264,7 @@ function gameSmash(){
 }
 
 function gameSmk(){
-  view.innerHTML=bar("Sex \u00b7 Marry \u00b7 Kill");
+  view.innerHTML=bar("Sex · Marry · Kill");
   var stage=$("#stage"),L=["Sex","Marry","Kill"],picked=[];
   function deal(){picked=shuffle(roster).slice(0,3).map(function(c){return {c:c,label:null};});draw();}
   function draw(){
@@ -312,7 +308,7 @@ function gamePlane(){
     }
     rows+='<div class="srow"><span class="lbl">'+(r+1)+'</span>'+cells+'<span class="lbl">'+(r+1)+'</span></div>';
   }
-  stage.innerHTML='<div class="cabin"><div class="nose">FLIGHT WFU-404 \u00b7 PICK ONE</div>'+rows+'</div><div id="res"></div>';
+  stage.innerHTML='<div class="cabin"><div class="nose">FLIGHT WFU-404 · PICK ONE</div>'+rows+'</div><div id="res"></div>';
   var bs=stage.querySelectorAll(".seat");
   for(var k=0;k<bs.length;k++){bs[k].onclick=function(){
     this.className="seat done";
@@ -348,74 +344,189 @@ function gameGuess(){
   round();
 }
 
+/* Corrected Danbooru image loader */
 function resolveArt(){
-  var tags=CAST.map(function(c){return c[0];});
-  // Danbooru limits anonymous searches to two tags. Keep each OR query
-  // within that limit instead of sending 50 tags in a single request.
-  var chunks=[];for(var i=0;i<tags.length;i+=2)chunks.push(tags.slice(i,i+2));
-  var map={},next=0,failed=0;
+  var chunks=[];
+  for(var i=0;i<CAST.length;i+=2){
+    chunks.push(CAST.slice(i,i+2));
+  }
+
+  var map={};
+  var completed=0;
+  var failed=0;
+  var next=0;
+  var workers=2;
+
+  function request(chunk){
+    var tags=chunk.map(function(c){return c[0];});
+    var query=tags.join(" or ");
+    if(SFW)query+=" rating:g";
+
+    var url=DB+"/posts.json?tags="+encodeURIComponent(query)+"&limit=200";
+
+    var controller=new AbortController();
+    var timer=setTimeout(function(){controller.abort();},15000);
+
+    return fetch(url,{
+      headers:{Accept:"application/json"},
+      signal:controller.signal
+    })
+    .then(function(response){
+      if(!response.ok){
+        throw new Error("HTTP "+response.status+" for "+query);
+      }
+      return response.json();
+    })
+    .then(function(posts){
+      if(!Array.isArray(posts)){
+        throw new Error("Danbooru returned an unexpected response");
+      }
+
+      posts.forEach(function(post){
+        var characterTags=(post.tag_string_character||"").split(" ");
+        var image=post.large_file_url||post.file_url||post.preview_file_url;
+
+        if(!image)return;
+
+        characterTags.forEach(function(tag){
+          if(tags.indexOf(tag)!==-1&&!map[tag]){
+            map[tag]={
+              img:image,
+              imgSmall:post.preview_file_url||image
+            };
+          }
+        });
+      });
+    })
+    .catch(function(error){
+      failed++;
+      console.warn("Danbooru request failed:",query,error.message||error);
+    })
+    .then(function(){
+      clearTimeout(timer);
+      completed++;
+      setStatus("loading art "+completed+"/"+chunks.length,"");
+    });
+  }
+
   function worker(){
     if(next>=chunks.length)return Promise.resolve();
+
     var chunk=chunks[next++];
-    // Danbooru OR searches use a tilde before each alternative, not the word "or".
-    var query=chunk.map(function(tag){return "~"+tag;}).join(" ");
-    var url=DB+"/posts.json?tags="+encodeURIComponent(query)+"&limit=200";
-    return fetch(url,{headers:{Accept:"application/json"}})
-      .then(function(r){if(!r.ok){failed++;return null;}return r.json();})
-      .then(function(posts){
-        if(!Array.isArray(posts))return;
-        posts.forEach(function(p){
-          (p.tag_string_character||"").split(" ").forEach(function(t){
-            if(!map[t]){
-              var b=p.large_file_url||p.file_url;
-              if(b)map[t]={img:b,imgSmall:p.preview_file_url||b};
-            }
-          });
-        });
-      }).catch(function(){failed++;})
-      // Keep requests spaced out to reduce the chance of being throttled.
-      .then(function(){return new Promise(function(resolve){setTimeout(resolve,1000);});})
-      .then(worker);
+    return request(chunk).then(function(){
+      return new Promise(function(resolve){
+        setTimeout(resolve,500);
+      });
+    }).then(worker);
   }
-  return worker().then(function(){
-    var found=CAST.filter(function(c){return map[c[0]];}).map(function(c){
-      return {name:c[1],series:c[2],img:map[c[0]].img,imgSmall:map[c[0]].imgSmall};
+
+  var jobs=[];
+  for(var w=0;w<workers;w++){
+    jobs.push(worker());
+  }
+
+  return Promise.all(jobs).then(function(){
+    var found=CAST.filter(function(c){
+      return !!map[c[0]];
+    }).map(function(c){
+      return {
+        name:c[1],
+        series:c[2],
+        img:map[c[0]].img,
+        imgSmall:map[c[0]].imgSmall
+      };
     });
-    if(failed)console.warn("Danbooru image searches failed:",failed,"of",chunks.length);
+
+    console.info(
+      "Danbooru loading finished:",
+      found.length,
+      "characters found;",
+      failed,
+      "requests failed out of",
+      chunks.length
+    );
+
     return found;
   });
 }
 
 function finish(){
-  setStatus(roster.length+" characters \u00b7 ready",roster.length>=12?"ok":"bad");
+  setStatus(roster.length+" characters · ready",roster.length>=12?"ok":"bad");
   renderHub();
 }
+
 function boot(){
   var cached=null;
+
   try{
     var raw=localStorage.getItem(CACHE+(SFW?":sfw":""));
-    if(raw){var p=JSON.parse(raw);if(p&&Date.now()-p.t<TTL&&p.list&&p.list.length>=12)cached=p.list;}
+    if(raw){
+      var p=JSON.parse(raw);
+      if(p&&Date.now()-p.t<TTL&&p.list&&p.list.length>=12){
+        cached=p.list;
+      }
+    }
   }catch(e){}
-  if(cached){roster=cached;finish();return;}
-  roster=CAST.map(function(c){return {name:c[1],series:c[2],img:""};});
+
+  if(cached){
+    roster=cached;
+    finish();
+    return;
+  }
+
+  roster=CAST.map(function(c){
+    return {name:c[1],series:c[2],img:""};
+  });
+
   renderHub();
-  setStatus("loading art\u2026","");
+  setStatus("loading art…","");
+
   resolveArt().then(function(list){
     if(list.length>=12){
       roster=list;
-      try{localStorage.setItem(CACHE+(SFW?":sfw":""),JSON.stringify({t:Date.now(),list:list}));}catch(e){}
+      try{
+        localStorage.setItem(
+          CACHE+(SFW?":sfw":""),
+          JSON.stringify({t:Date.now(),list:list})
+        );
+      }catch(e){}
       finish();
     }else{
-      setStatus(roster.length+" characters \u00b7 art thin, hit refresh","bad");
+      setStatus(
+        list.length+" images found · "+CAST.length+" characters listed",
+        "bad"
+      );
+      console.warn("Only "+list.length+" character images were found.");
     }
-  }).catch(function(e){setStatus("art failed","bad");});
+  }).catch(function(error){
+    console.error("Art loading failed:",error);
+    setStatus("art failed – refresh","bad");
+    diag("ART LOAD FAIL: "+error.message);
+  });
 }
 
-$("#refresh").onclick=function(){localStorage.removeItem(CACHE);localStorage.removeItem(CACHE+":sfw");roster=[];boot();};
+$("#refresh").onclick=function(){
+  localStorage.removeItem(CACHE);
+  localStorage.removeItem(CACHE+":sfw");
+  roster=[];
+  boot();
+};
+
 $("#sfw").checked=SFW;
-$("#sfw").onchange=function(){SFW=this.checked;localStorage.setItem("waifuhub.sfw",SFW?"1":"0");roster=[];boot();};
+$("#sfw").onchange=function(){
+  SFW=this.checked;
+  localStorage.setItem("waifuhub.sfw",SFW?"1":"0");
+  localStorage.removeItem(CACHE+(SFW?":sfw":""));
+  roster=[];
+  boot();
+};
+
 boot();
-}catch(err){diag("BOOT FAIL: "+err.message);}
+
+}catch(err){
+  diag("BOOT FAIL: "+err.message);
+  console.error(err);
+}
 </script>
 </body>
 </html>
